@@ -398,7 +398,7 @@ All §1.2 defaults #1–#6 and #16 were approved; rate limiting was added (djang
 | 7 Hardening | ✅ 2026-12-04 | Fixed a **deploy blocker** (vendored Bootstrap source-map refs broke `collectstatic` with manifest storage); fixed open redirect on HR toggle `next`; CSRF enforcement test; `check --deploy` clean (HSTS subdomain/preload silenced: shared onrender.com domain); local production-mode run (DEBUG=false, gunicorn, WhiteNoise hashed static) returns 200 for login/static |
 | 8 Docs + acceptance | ✅ 2026-12-04 | `README.md` (usage, demo accounts, setup, tests, deploy, env vars, free-plan limits + recovery); `docs/ACCEPTANCE.md` maps every report item to tests |
 | Test totals | ✅ | **100 tests**: SQLite 93 passed + 7 skipped (PG-only); **PostgreSQL 100/100** |
-| 1/8 Render deploy + live smoke test | ⏳ waiting | Blueprint must be created in the Render dashboard (needs account access) |
+| 1/8 Render deploy + live smoke test | ⏳ in progress | First Blueprint build failed at `migrate` (`failed to resolve host dpg-…`: database not reachable during build). **Fix:** migrations + seed moved from `build.sh` to `start.sh` (runtime). Simulated build→start→restart locally: healthz/login 200, seed once, idempotent on restart |
 
 ---
 

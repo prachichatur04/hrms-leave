@@ -7,7 +7,7 @@ The password for every demo account comes from the DEMO_PASSWORD environment var
 import os
 from datetime import date, timedelta
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
@@ -38,7 +38,9 @@ class Command(BaseCommand):
             return
         password = os.environ.get("DEMO_PASSWORD", "")
         if len(password) < 8:
-            raise CommandError("Set DEMO_PASSWORD (at least 8 characters) before seeding demo data.")
+            # Don't block app startup; just skip seeding until a password is configured.
+            self.stderr.write("DEMO_PASSWORD is not set (min 8 characters); skipping demo data.")
+            return
         with transaction.atomic():
             self._seed(password)
         self.stdout.write(self.style.SUCCESS("Demo data created. Logins: hr@, manager@, employee@" + DOMAIN))

@@ -64,7 +64,7 @@ scripts/pgtest.sh               # full suite, including the threaded concurrency
 `render.yaml` defines a free PostgreSQL database (`hrms-db`) and a free Python web service (`hrms-leave`).
 1. Render Dashboard → **New → Blueprint** → choose this repository.
 2. When prompted, enter **`DEMO_PASSWORD`** (8 or more characters). `SECRET_KEY` is generated automatically.
-3. Apply. The build (`build.sh`) installs dependencies, collects static files, runs migrations, and seeds demo data **only if the database is empty**. Every push to `main` redeploys.
+3. Apply. The build (`build.sh`) installs dependencies and collects static files. On each start, `start.sh` runs migrations, seeds demo data **only if the database is empty**, and starts gunicorn. Running these at startup rather than during the build means they never depend on the database being reachable while the app is building. Every push to `main` redeploys.
 
 ### Environment variables
 | Variable | Purpose |
