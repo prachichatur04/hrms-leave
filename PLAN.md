@@ -395,7 +395,10 @@ All §1.2 defaults #1–#6 and #16 were approved; rate limiting was added (djang
 | 4 Auth + rate limiting + Employee portal | ✅ 2026-12-04 | Login/logout (POST-only logout), role redirect, deactivated session ends on next request, django-axes lockout after 5 failures (HTTP 429) + reset on success; dashboard, apply with live working-day preview, history filter, detail timeline, withdraw/cancel. HTTP tests green; checked in browser (desktop + 375px mobile) |
 | 5 Manager portal | ✅ 2026-12-04 | Approvals queue with nav badge, review with balances + date-wise team availability, approve/reject (reason required), upcoming, history; HR fallback queue and HR direct-report approvals. HTTP tests green; review screen checked in browser |
 | 6 HR portal + CSV | ✅ 2026-12-04 | KPIs, employees (create with auto-allocation, edit, activate/deactivate, last-HR guard), departments, leave types (paid snapshot preserved), balances (allocate/adjust with reason + history), holidays, records filters, CSV export (filtered, BOM, formula-injection safe). HTTP tests green; dashboard + records checked on mobile |
-| Test totals | ✅ | 96 tests: SQLite 89 + 7 skipped (PG-only); **PostgreSQL 96/96** |
+| 7 Hardening | ✅ 2026-12-04 | Fixed a **deploy blocker** (vendored Bootstrap source-map refs broke `collectstatic` with manifest storage); fixed open redirect on HR toggle `next`; CSRF enforcement test; `check --deploy` clean (HSTS subdomain/preload silenced: shared onrender.com domain); local production-mode run (DEBUG=false, gunicorn, WhiteNoise hashed static) returns 200 for login/static |
+| 8 Docs + acceptance | ✅ 2026-12-04 | `README.md` (usage, demo accounts, setup, tests, deploy, env vars, free-plan limits + recovery); `docs/ACCEPTANCE.md` maps every report item to tests |
+| Test totals | ✅ | **100 tests**: SQLite 93 passed + 7 skipped (PG-only); **PostgreSQL 100/100** |
+| 1/8 Render deploy + live smoke test | ⏳ waiting | Blueprint must be created in the Render dashboard (needs account access) |
 
 ---
 
