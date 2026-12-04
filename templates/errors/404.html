@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}<div class="py-5 text-center"><h1 class="display-6">Page not found</h1><p class="text-muted">The page or record you asked for doesn't exist, or you don't have access to it.</p><a class="btn btn-brand" href="{% url 'home' %}">Go to dashboard</a></div>{% endblock %}
+{% block public %}<div class="py-5 text-center"><h1 class="display-6">Page not found</h1><p class="text-muted">The page or record you asked for doesn't exist, or you don't have access to it.</p><a class="btn btn-brand" href="{% url 'login' %}">Sign in</a></div>{% endblock %}

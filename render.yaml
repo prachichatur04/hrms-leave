@@ -1,0 +1,29 @@
+# Render Blueprint: one free Postgres + one free Python web service.
+databases:
+  - name: hrms-db
+    plan: free
+    databaseName: hrms
+    user: hrms
+
+services:
+  - type: web
+    name: hrms-leave
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hrms-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DEMO_PASSWORD
+        sync: false   # entered in the Render dashboard; never committed

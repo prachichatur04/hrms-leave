@@ -1,0 +1,28 @@
+{% with name=request.resolver_match.url_name %}
+<nav class="nav flex-column sidebar py-3">
+  {% if user.is_hr %}
+    <div class="sidebar-heading">HR Administration</div>
+    <a class="nav-link {% if name == 'hr_dashboard' %}active{% endif %}" href="{% url 'hr_dashboard' %}">HR Dashboard</a>
+    <a class="nav-link {% if name|slice:':12' == 'hr_employee' %}active{% endif %}" href="{% url 'hr_employees' %}">Employees</a>
+    <a class="nav-link {% if name|slice:':13' == 'hr_department' %}active{% endif %}" href="{% url 'hr_departments' %}">Departments</a>
+    <a class="nav-link {% if name|slice:':13' == 'hr_leave_type' %}active{% endif %}" href="{% url 'hr_leave_types' %}">Leave Types</a>
+    <a class="nav-link {% if name|slice:':10' == 'hr_balance' %}active{% endif %}" href="{% url 'hr_balances' %}">Leave Balances</a>
+    <a class="nav-link {% if name|slice:':10' == 'hr_holiday' %}active{% endif %}" href="{% url 'hr_holidays' %}">Holidays</a>
+    <a class="nav-link {% if name == 'hr_requests' %}active{% endif %}" href="{% url 'hr_requests' %}">Leave Records</a>
+  {% endif %}
+  {% if user.role == 'MANAGER' or user.is_hr %}
+    <div class="sidebar-heading">{% if user.is_hr %}Approvals{% else %}My Team{% endif %}</div>
+    <a class="nav-link d-flex justify-content-between align-items-center {% if name == 'approvals' or name == 'review' %}active{% endif %}" href="{% url 'approvals' %}">
+      Pending Approvals {% if nav_pending_approvals %}<span class="badge rounded-pill text-bg-warning">{{ nav_pending_approvals }}</span>{% endif %}
+    </a>
+    {% if user.role == 'MANAGER' or user.direct_reports.exists %}
+    <a class="nav-link {% if name == 'team_upcoming' %}active{% endif %}" href="{% url 'team_upcoming' %}">Team Upcoming Leave</a>
+    <a class="nav-link {% if name == 'team_history' %}active{% endif %}" href="{% url 'team_history' %}">Team History</a>
+    {% endif %}
+  {% endif %}
+  <div class="sidebar-heading">My Leave</div>
+  <a class="nav-link {% if name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">My Dashboard</a>
+  <a class="nav-link {% if name == 'apply' %}active{% endif %}" href="{% url 'apply' %}">Apply for Leave</a>
+  <a class="nav-link {% if name == 'my_requests' or name == 'request_detail' %}active{% endif %}" href="{% url 'my_requests' %}">My Requests</a>
+</nav>
+{% endwith %}

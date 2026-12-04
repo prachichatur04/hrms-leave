@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}<div class="py-5 text-center"><h1 class="display-6">Access denied</h1><p class="text-muted">You don't have permission to view this page.</p><a class="btn btn-brand" href="{% url 'home' %}">Go to dashboard</a></div>{% endblock %}
+{% block public %}<div class="py-5 text-center"><h1 class="display-6">Access denied</h1><p class="text-muted">You don't have permission to view this page.</p><a class="btn btn-brand" href="{% url 'login' %}">Sign in</a></div>{% endblock %}

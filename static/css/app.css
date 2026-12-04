@@ -1,0 +1,50 @@
+:root { --brand: #1f4e79; --brand-dark: #173b5c; --brand-soft: #e8f0f8; }
+body.app { background: #f5f7fa; }
+.bg-brand { background: var(--brand) !important; }
+.text-brand { color: var(--brand) !important; }
+.btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-brand:hover, .btn-brand:focus { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.login-page { background: linear-gradient(135deg, var(--brand) 0%, #2d6ea8 100%); }
+.login-card { width: 100%; max-width: 420px; border: 0; border-radius: 12px; }
+
+@media (min-width: 992px) {
+  .sidebar-wrap { min-height: calc(100vh - 56px); position: sticky; top: 56px; align-self: flex-start; }
+}
+.sidebar .nav-link { color: #344054; padding: .5rem 1.25rem; border-left: 3px solid transparent; }
+.sidebar .nav-link:hover { background: var(--brand-soft); }
+.sidebar .nav-link.active { color: var(--brand); font-weight: 600; background: var(--brand-soft); border-left-color: var(--brand); }
+.sidebar-heading { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #8a94a6; padding: 1rem 1.25rem .35rem; }
+
+.page-title { font-size: 1.4rem; font-weight: 600; margin-bottom: .25rem; }
+.card { border: 1px solid #e4e8ee; border-radius: 10px; }
+.card-header { background: #fff; font-weight: 600; }
+.kpi { font-size: 2rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+.kpi-label { color: #667085; font-size: .85rem; }
+.balance-card .num { font-size: 1.15rem; font-weight: 600; }
+.balance-card .lbl { font-size: .72rem; color: #667085; text-transform: uppercase; letter-spacing: .04em; }
+.balance-card .avail { color: #157347; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #667085; background: #fafbfc; }
+
+.status { font-weight: 600; }
+.status-PENDING { background: #fff3cd; color: #8a6100; }
+.status-APPROVED { background: #d1f2e0; color: #0f5132; }
+.status-REJECTED { background: #f8d7da; color: #842029; }
+.status-WITHDRAWN, .status-CANCELLED { background: #e9ecef; color: #495057; }
+
+.timeline { list-style: none; padding-left: 0; margin: 0; }
+.timeline li { position: relative; padding: 0 0 1rem 1.25rem; border-left: 2px solid #dee2e6; margin-left: .4rem; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); }
+.timeline li:last-child { padding-bottom: 0; }
+
+.avail-day.nonworking { color: #98a2b3; background: #fafbfc; }
+
+/* Responsive tables: stack rows into cards on small screens */
+@media (max-width: 767.98px) {
+  table.table-stack thead { display: none; }
+  table.table-stack, table.table-stack tbody, table.table-stack tr, table.table-stack td { display: block; width: 100%; }
+  table.table-stack tr { border: 1px solid #e4e8ee; border-radius: 8px; margin-bottom: .75rem; background: #fff; padding: .25rem .5rem; }
+  table.table-stack td { border: 0; padding: .3rem .25rem; display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+  table.table-stack td::before { content: attr(data-label); font-weight: 600; color: #667085; text-align: left; }
+  table.table-stack td[data-label=""]::before { content: none; }
+}

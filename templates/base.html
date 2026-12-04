@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Leave Management{% endblock %} · HRMS</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block body_class %}app{% endblock %}">
+{% if user.is_authenticated %}
+<nav class="navbar navbar-dark bg-brand sticky-top px-3">
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-sm btn-outline-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">&#9776;</button>
+    <a class="navbar-brand fw-semibold" href="{% url 'home' %}">HRMS <span class="fw-light">Leave</span></a>
+  </div>
+  <div class="d-flex align-items-center gap-3 text-white">
+    <span class="d-none d-sm-inline small">{{ user.full_name }}</span>
+    <span class="badge rounded-pill text-bg-light">{{ user.get_role_display }}</span>
+    <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
+      <button class="btn btn-sm btn-outline-light" type="submit">Log out</button>
+    </form>
+  </div>
+</nav>
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-lg-2 p-0 border-end bg-white sidebar-wrap">
+      <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="sidebarLabel">Menu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+          {% include "partials/sidebar.html" %}
+        </div>
+      </div>
+    </aside>
+    <main class="col-lg-10 px-3 px-md-4 py-4">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
