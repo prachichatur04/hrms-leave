@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Pending Approvals{% endblock %}
+{% block content %}
+<h1 class="page-title">Pending approvals</h1>
+<p class="text-muted">{% if user.is_hr %}Requests from your direct reports, and from employees without an active reporting manager (HR fallback).{% else %}Leave requests from your direct reports awaiting your decision.{% endif %}</p>
+<div class="card">
+<div class="table-responsive">
+<table class="table table-hover table-stack mb-0">
+  <thead><tr><th>Employee</th><th>Leave type</th><th>Dates</th><th class="text-center">Days</th><th>Applied</th><th></th></tr></thead>
+  <tbody>
+  {% for r in pending %}
+  <tr>
+    <td data-label="Employee">{{ r.employee.full_name }}{% if r.is_fallback %} <span class="badge text-bg-info">HR fallback</span>{% endif %}<div class="small text-muted d-none d-md-block">{{ r.employee.department|default:"" }}</div></td>
+    <td data-label="Leave type">{{ r.leave_type.name }}</td>
+    <td data-label="Dates">{{ r.start_date|date:"d M Y" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"d M Y" }}{% endif %}</td>
+    <td data-label="Days" class="text-md-center">{{ r.working_days }}</td>
+    <td data-label="Applied">{{ r.created_at|date:"d M Y" }}</td>
+    <td data-label="" class="text-end"><a class="btn btn-sm btn-brand" href="{% url 'review' r.pk %}">Review</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="text-center text-muted py-4" data-label="">No requests are waiting for your decision.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

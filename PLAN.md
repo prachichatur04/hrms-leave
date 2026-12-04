@@ -392,6 +392,10 @@ All §1.2 defaults #1–#6 and #16 were approved; rate limiting was added (djang
 | 0–2 Bootstrap, data model, seed | ✅ 2026-12-04 | `manage.py check` clean; migrations apply on SQLite + Postgres 16; `seed_demo` creates 12 users, every status, idempotent with `--if-empty`. Pushed to private GitHub repo `hrms-leave` |
 | 3 Leave engine | ✅ 2026-12-04 | 48 unit tests (calendar, apply, decide, withdraw, cancel, snapshot, balances, HR guard, auto-allocation, manager validation) green on SQLite **and** Postgres |
 | 3 Postgres concurrency | ✅ 2026-12-04 | `scripts/pgtest.sh -m postgres`: 7 threaded tests, green on 8 consecutive runs. **Found and fixed 3 real deadlocks**: (1) user rows now locked `FOR NO KEY UPDATE` so FK key-share locks don't conflict; (2) balance/request locks use `of=("self",)` and LeaveBalance no longer has a joined default ordering (FOR UPDATE was locking joined user/type rows); (3) HR guard locks the HR set in pk order before the target row. **Mutation check:** removing the locks makes 6/7 tests fail |
+| 4 Auth + rate limiting + Employee portal | ✅ 2026-12-04 | Login/logout (POST-only logout), role redirect, deactivated session ends on next request, django-axes lockout after 5 failures (HTTP 429) + reset on success; dashboard, apply with live working-day preview, history filter, detail timeline, withdraw/cancel. HTTP tests green; checked in browser (desktop + 375px mobile) |
+| 5 Manager portal | ✅ 2026-12-04 | Approvals queue with nav badge, review with balances + date-wise team availability, approve/reject (reason required), upcoming, history; HR fallback queue and HR direct-report approvals. HTTP tests green; review screen checked in browser |
+| 6 HR portal + CSV | ✅ 2026-12-04 | KPIs, employees (create with auto-allocation, edit, activate/deactivate, last-HR guard), departments, leave types (paid snapshot preserved), balances (allocate/adjust with reason + history), holidays, records filters, CSV export (filtered, BOM, formula-injection safe). HTTP tests green; dashboard + records checked on mobile |
+| Test totals | ✅ | 96 tests: SQLite 89 + 7 skipped (PG-only); **PostgreSQL 96/96** |
 
 ---
 

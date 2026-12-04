@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Team History{% endblock %}
+{% block content %}
+<h1 class="page-title">Team leave history</h1>
+<p class="text-muted">All leave requests from your direct reports, including past approval decisions.</p>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5 col-lg-3">
+    <select name="employee" class="form-select" aria-label="Employee">
+      <option value="">All team members</option>
+      {% for m in members %}<option value="{{ m.pk }}" {% if employee == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.full_name }}{% if not m.is_active %} (inactive){% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4 col-lg-3">
+    <select name="status" class="form-select" aria-label="Status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+<div class="card">
+  {% include "partials/request_table.html" with rows=page.object_list show_employee=True %}
+</div>
+{% include "partials/pagination.html" with query="employee="|add:employee|add:"&status="|add:status %}
+{% endblock %}

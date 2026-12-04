@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Apply for Leave{% endblock %}
+{% block content %}
+<h1 class="page-title">Apply for leave</h1>
+<p class="text-muted">Weekends and company holidays are excluded automatically. Paid leave is reserved from your balance until a decision is made.</p>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+      <form method="post" id="apply-form" data-preview-url="{% url 'preview' %}" novalidate>{% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.leave_type.id_for_label }}">Leave type</label>
+          {{ form.leave_type }}
+          {% for e in form.leave_type.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="row g-3 mb-1">
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.start_date.id_for_label }}">Start date</label>
+            {{ form.start_date }}
+            {% for e in form.start_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.end_date.id_for_label }}">End date</label>
+            {{ form.end_date }}
+            {% for e in form.end_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        <div id="duration-preview" class="form-text mb-3" aria-live="polite"></div>
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.reason.id_for_label }}">Reason</label>
+          {{ form.reason }}
+          {% for e in form.reason.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-brand">Submit request</button>
+          <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Your available balance</div>
+      <ul class="list-group list-group-flush">
+        {% for b in balances %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ b.leave_type.name }}</span>
+          {% if b.is_paid %}<span><strong>{{ b.available }}</strong> <span class="text-muted small">of {{ b.allocated }} days</span></span>{% else %}<span class="text-muted small">Unpaid · no limit</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

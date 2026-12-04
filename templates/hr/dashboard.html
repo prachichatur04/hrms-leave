@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard{% endblock %}
+{% block content %}
+<h1 class="page-title">HR dashboard</h1>
+<p class="text-muted">Organization overview for {{ today|date:"l, d F Y" }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'hr_employees' %}"><div class="card h-100"><div class="card-body"><div class="kpi">{{ active_employees }}</div><div class="kpi-label">Active employees</div></div></div></a></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="kpi">{{ on_leave_today|length }}</div><div class="kpi-label">Employees on leave today</div></div></div></div>
+  <div class="col-md-4"><a class="text-decoration-none" href="{% url 'hr_requests' %}?status=PENDING"><div class="card h-100"><div class="card-body"><div class="kpi">{{ pending_count }}</div><div class="kpi-label">Pending requests (organization)</div></div></div></a></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-5">
+    <div class="card h-100"><div class="card-header">On leave today</div>
+      <ul class="list-group list-group-flush">
+        {% for r in on_leave_today %}
+          <li class="list-group-item d-flex justify-content-between"><span>{{ r.employee.full_name }} <span class="small text-muted">· {{ r.employee.department|default:"" }}</span></span><span class="small text-muted">{{ r.leave_type.name }} until {{ r.end_date|date:"d M" }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">Nobody is on approved leave today.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Pending requests</span><a class="small" href="{% url 'hr_requests' %}?status=PENDING">View all</a></div>
+      <ul class="list-group list-group-flush">
+        {% for r in pending_recent %}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div><a class="fw-semibold text-decoration-none" href="{% url 'request_detail' r.pk %}">{{ r.employee.full_name }}</a>
+            <div class="small text-muted">{{ r.leave_type.name }} · {{ r.start_date|date:"d M" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"d M Y" }}{% else %} {{ r.start_date|date:"Y" }}{% endif %} · {{ r.working_days }} day{{ r.working_days|pluralize }}</div></div>
+          <span class="small text-muted text-end">{% if r.employee.has_active_manager %}Awaiting {{ r.employee.manager.full_name }}{% else %}<span class="badge text-bg-info">HR fallback</span>{% endif %}</span>
+        </li>
+        {% empty %}<li class="list-group-item text-muted">No pending requests.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

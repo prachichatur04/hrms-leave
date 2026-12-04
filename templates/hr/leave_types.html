@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Leave Types{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">Leave types</h1>
+  <a class="btn btn-brand" href="{% url 'hr_leave_type_new' %}">Add leave type</a>
+</div>
+<p class="text-muted small">Paid types use an annual entitlement and balance. Unpaid types follow the same approval process without using a balance. Changes apply to new allocations and new requests only.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover table-stack mb-0">
+  <thead><tr><th>Name</th><th>Code</th><th>Classification</th><th class="text-center">Annual entitlement</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for t in types %}
+    <tr><td data-label="Name">{{ t.name }}</td><td data-label="Code">{{ t.code }}</td>
+      <td data-label="Classification">{% if t.is_paid %}<span class="badge text-bg-primary">Paid</span>{% else %}<span class="badge text-bg-secondary">Unpaid</span>{% endif %}</td>
+      <td data-label="Entitlement" class="text-md-center">{% if t.is_paid %}{{ t.annual_entitlement }} days{% else %}—{% endif %}</td>
+      <td data-label="Status">{% if t.is_active %}<span class="badge text-bg-success">Enabled</span>{% else %}<span class="badge text-bg-secondary">Disabled</span>{% endif %}</td>
+      <td data-label="" class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'hr_leave_type_edit' t.pk %}">Edit</a>
+        <form method="post" action="{% url 'hr_leave_type_toggle' t.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if t.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if t.is_active %}Disable{% else %}Enable{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4" data-label="">No leave types yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

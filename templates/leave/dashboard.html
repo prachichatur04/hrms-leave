@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="page-title">Welcome, {{ user.first_name|default:user.full_name }}</h1>
+    <div class="text-muted">Your leave overview for {{ year }}</div>
+  </div>
+  <a class="btn btn-brand" href="{% url 'apply' %}">Apply for leave</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">My profile</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5 text-muted fw-normal">Name</dt><dd class="col-7">{{ user.full_name }}</dd>
+          <dt class="col-5 text-muted fw-normal">Employee code</dt><dd class="col-7">{{ user.employee_code }}</dd>
+          <dt class="col-5 text-muted fw-normal">Email</dt><dd class="col-7 text-break">{{ user.email }}</dd>
+          <dt class="col-5 text-muted fw-normal">Designation</dt><dd class="col-7">{{ user.designation|default:"—" }}</dd>
+          <dt class="col-5 text-muted fw-normal">Department</dt><dd class="col-7">{{ user.department|default:"—" }}</dd>
+          <dt class="col-5 text-muted fw-normal">Reporting manager</dt>
+          <dd class="col-7 mb-0">{% if user.has_active_manager %}{{ user.manager.full_name }}{% else %}<span class="text-muted">None — HR approves your requests</span>{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">Upcoming company holidays</div>
+      <ul class="list-group list-group-flush">
+        {% for h in holidays %}
+          <li class="list-group-item d-flex justify-content-between"><span>{{ h.name }}</span><span class="text-muted">{{ h.date|date:"D, d M Y" }}</span></li>
+        {% empty %}
+          <li class="list-group-item text-muted">No upcoming holidays.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Leave balances · {{ year }}</h2>
+<div class="mb-4">{% include "partials/balance_cards.html" %}</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Recent requests</span><a class="small" href="{% url 'my_requests' %}">View all</a>
+  </div>
+  {% include "partials/request_table.html" with rows=recent empty="You haven't applied for leave yet." %}
+</div>
+{% endblock %}

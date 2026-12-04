@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Holidays{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">Company holidays · {{ year }}</h1>
+  <a class="btn btn-brand" href="{% url 'hr_holiday_new' %}">Add holiday</a>
+</div>
+<ul class="nav nav-pills mb-3">{% for y in years %}<li class="nav-item"><a class="nav-link {% if y == year %}active{% endif %}" href="?year={{ y }}">{{ y }}</a></li>{% endfor %}</ul>
+<p class="text-muted small">Holidays are excluded from leave duration for new requests. Existing requests keep the duration calculated when they were submitted.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover table-stack mb-0">
+  <thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th></th></tr></thead>
+  <tbody>{% for h in holidays %}
+    <tr><td data-label="Date">{{ h.date|date:"d M Y" }}</td><td data-label="Day">{{ h.date|date:"l" }}</td><td data-label="Holiday">{{ h.name }}</td>
+      <td data-label="" class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'hr_holiday_edit' h.pk %}">Edit</a>
+        <form method="post" action="{% url 'hr_holiday_delete' h.pk %}" class="d-inline" data-confirm="Remove {{ h.name }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted py-4" data-label="">No holidays for {{ year }}.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Review Request{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'approvals' %}">Pending approvals</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Request #{{ leave.pk }}</li>
+</ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">{{ leave.employee.full_name }} · {{ leave.leave_type.name }}</h1>
+  {% include "partials/status.html" with s=leave.status label=leave.get_status_display %}
+</div>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card mb-3"><div class="card-header">Request</div><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4 text-muted fw-normal">Employee</dt><dd class="col-sm-8">{{ leave.employee.full_name }} · {{ leave.employee.designation|default:"" }} <span class="text-muted small">({{ leave.employee.department|default:"" }})</span></dd>
+        <dt class="col-sm-4 text-muted fw-normal">Requested dates</dt><dd class="col-sm-8">{{ leave.start_date|date:"D, d M Y" }} – {{ leave.end_date|date:"D, d M Y" }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Duration</dt><dd class="col-sm-8"><strong>{{ leave.working_days }}</strong> working day{{ leave.working_days|pluralize }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Type</dt><dd class="col-sm-8">{{ leave.leave_type.name }} ({% if leave.is_paid %}paid{% else %}unpaid — no balance used{% endif %})</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Reason</dt><dd class="col-sm-8 mb-0" style="white-space: pre-line">{{ leave.reason }}</dd>
+      </dl>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-header">Employee balances · {{ leave.year }}</div>
+      <div class="table-responsive"><table class="table table-sm mb-0 table-stack">
+        <thead><tr><th>Leave type</th><th class="text-center">Allocated</th><th class="text-center">Approved</th><th class="text-center">Pending</th><th class="text-center">Available</th></tr></thead>
+        <tbody>{% for b in balances %}
+          <tr class="{% if b.leave_type.pk == leave.leave_type_id %}table-active fw-semibold{% endif %}">
+            <td data-label="Leave type">{{ b.leave_type.name }}</td>
+            <td data-label="Allocated" class="text-md-center">{% if b.is_paid %}{{ b.allocated }}{% else %}—{% endif %}</td>
+            <td data-label="Approved" class="text-md-center">{{ b.approved }}</td>
+            <td data-label="Pending" class="text-md-center">{{ b.pending }}</td>
+            <td data-label="Available" class="text-md-center">{% if b.is_paid %}{{ b.available }}{% else %}—{% endif %}</td>
+          </tr>{% endfor %}
+        </tbody></table></div>
+      {% if leave.is_paid and leave.status == 'PENDING' %}<div class="card-footer small text-muted">This request's {{ leave.working_days }} day(s) are already included in "Pending".</div>{% endif %}
+    </div>
+
+    {% if can_decide %}
+    <div class="card"><div class="card-header">Decision</div><div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        <label class="form-label" for="{{ form.comment.id_for_label }}">Comment</label>
+        {{ form.comment }}
+        {% for e in form.comment.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn btn-success" type="submit" name="decision" value="approve">Approve</button>
+          <button class="btn btn-outline-danger" type="submit" name="decision" value="reject">Reject</button>
+        </div>
+      </form>
+    </div></div>
+    {% elif leave.status != 'PENDING' %}
+    <div class="alert alert-light border">Decided by {{ leave.decided_by.full_name|default:"—" }}{% if leave.decision_comment %}: “{{ leave.decision_comment }}”{% endif %}</div>
+    {% endif %}
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card mb-3">
+      <div class="card-header">Team availability <span class="text-muted fw-normal small">· {{ team_size }} colleague{{ team_size|pluralize }}</span></div>
+      <ul class="list-group list-group-flush">
+        {% for d in availability %}
+        <li class="list-group-item avail-day {% if not d.working %}nonworking{% endif %}">
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold">{{ d.day|date:"D, d M" }}</span>
+            {% if not d.working %}<span class="small">{% if d.holiday %}{{ d.holiday }}{% else %}Weekend{% endif %}</span>
+            {% elif d.off %}<span class="badge text-bg-warning">{{ d.off|length }} off</span>
+            {% else %}<span class="small text-success">Everyone available</span>{% endif %}
+          </div>
+          {% for person, status, type in d.off %}
+            <div class="small text-muted">{{ person.full_name }} — {{ type }} ({{ status|lower }})</div>
+          {% endfor %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card"><div class="card-header">History</div><div class="card-body">
+      <ul class="timeline">{% for a in actions %}
+        <li><div class="fw-semibold">{{ a.get_action_display }}</div><div class="small text-muted">{{ a.actor.full_name }} · {{ a.created_at|date:"d M Y, H:i" }}</div>{% if a.comment %}<div class="small mt-1">“{{ a.comment }}”</div>{% endif %}</li>
+      {% endfor %}</ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

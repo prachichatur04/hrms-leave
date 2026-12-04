@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Team Upcoming Leave{% endblock %}
+{% block content %}
+<h1 class="page-title">Team upcoming leave</h1>
+<p class="text-muted">Approved leave for your direct reports that is current or upcoming, in date order.</p>
+<div class="card">
+  {% include "partials/request_table.html" with rows=rows show_employee=True empty="No upcoming approved leave in your team." %}
+</div>
+{% endblock %}

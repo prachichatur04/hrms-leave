@@ -1,0 +1,30 @@
+<div class="row g-3">
+  {% for b in balances %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card balance-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h3 class="h6 mb-0">{{ b.leave_type.name }}</h3>
+          <span class="badge {% if b.is_paid %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{% if b.is_paid %}Paid{% else %}Unpaid{% endif %}</span>
+        </div>
+        {% if b.is_paid %}
+        <div class="row text-center g-0">
+          <div class="col"><div class="num">{{ b.allocated }}</div><div class="lbl">Allocated</div></div>
+          <div class="col"><div class="num">{{ b.approved }}</div><div class="lbl">Approved</div></div>
+          <div class="col"><div class="num">{{ b.pending }}</div><div class="lbl">Pending</div></div>
+          <div class="col"><div class="num avail">{{ b.available }}</div><div class="lbl">Available</div></div>
+        </div>
+        {% else %}
+        <div class="row text-center g-0">
+          <div class="col"><div class="num">{{ b.approved }}</div><div class="lbl">Approved</div></div>
+          <div class="col"><div class="num">{{ b.pending }}</div><div class="lbl">Pending</div></div>
+          <div class="col"><div class="num text-muted">—</div><div class="lbl">No limit</div></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col"><div class="alert alert-light border mb-0">No leave types are configured yet.</div></div>
+  {% endfor %}
+</div>

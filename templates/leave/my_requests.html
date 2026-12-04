@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">My leave requests</h1>
+  <a class="btn btn-brand" href="{% url 'apply' %}">Apply for leave</a>
+</div>
+<ul class="nav nav-pills mb-3 flex-wrap gap-1">
+  <li class="nav-item"><a class="nav-link {% if not status %}active{% endif %}" href="{% url 'my_requests' %}">All</a></li>
+  {% for value, label in statuses %}
+  <li class="nav-item"><a class="nav-link {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+<div class="card">
+  {% include "partials/request_table.html" with rows=page.object_list %}
+</div>
+{% include "partials/pagination.html" with query=query %}
+{% endblock %}

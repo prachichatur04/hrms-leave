@@ -37,7 +37,7 @@ def dashboard(request):
             "active_employees": User.objects.filter(is_active=True).count(),
             "on_leave_today": on_leave,
             "pending_count": pending.count(),
-            "pending_recent": selectors.visible_requests(request.user).filter(status=LeaveRequest.Status.PENDING).order_by("start_date")[:8],
+            "pending_recent": selectors.visible_requests(request.user).filter(status=LeaveRequest.Status.PENDING).select_related("employee__manager").order_by("start_date")[:8],
             "today": today(),
         },
     )
@@ -203,6 +203,7 @@ def balances(request):
             "page": paginate(request, qs, 30),
             "year": year,
             "employee_id": employee_id,
+            "query": f"year={year}&employee={employee_id}",
             "employees": User.objects.order_by("first_name", "last_name"),
             "allocate_form": AllocateForm(initial={"year": year}),
         },

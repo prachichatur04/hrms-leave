@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Adjust balance{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'hr_balances' %}?year={{ balance.year }}&employee={{ balance.user_id }}">Leave balances</a></li><li class="breadcrumb-item active" aria-current="page">Adjust</li></ol></nav>
+<h1 class="page-title mb-3">Adjust {{ balance.leave_type.name }} · {{ balance.user.full_name }} · {{ balance.year }}</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card mb-3"><div class="card-body"><div class="row text-center">
+      <div class="col"><div class="kpi">{{ balance.allocated }}</div><div class="kpi-label">Allocated</div></div>
+      <div class="col"><div class="kpi">{{ balance.used }}</div><div class="kpi-label">Approved</div></div>
+      <div class="col"><div class="kpi">{{ balance.reserved }}</div><div class="kpi-label">Pending</div></div>
+      <div class="col"><div class="kpi text-success">{{ balance.available }}</div><div class="kpi-label">Available</div></div>
+    </div></div></div>
+    <div class="card"><div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <div class="form-text mb-3">The allocation cannot go below approved + pending days ({{ balance.used|add:balance.reserved }}).</div>
+        <button class="btn btn-brand" type="submit">Save adjustment</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-header">Adjustment history</div>
+      <ul class="list-group list-group-flush">{% for a in history %}
+        <li class="list-group-item"><div class="d-flex justify-content-between"><span class="fw-semibold">{% if a.delta > 0 %}+{% endif %}{{ a.delta }} → {{ a.allocated_after }} days</span><span class="small text-muted">{{ a.created_at|date:"d M Y, H:i" }}</span></div>
+          <div class="small">{{ a.get_kind_display }} · {{ a.reason }}</div><div class="small text-muted">by {{ a.created_by.full_name|default:"system" }}</div></li>
+      {% empty %}<li class="list-group-item text-muted">No adjustments recorded.</li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

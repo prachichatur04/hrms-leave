@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Leave Records{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">Leave records</h1>
+  <a class="btn btn-outline-success" href="{% url 'hr_requests_csv' %}{% if query %}?{{ query }}{% endif %}">Export CSV</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6 col-lg-3">{{ form.employee }}</div>
+  <div class="col-sm-6 col-lg-3">{{ form.leave_type }}</div>
+  <div class="col-sm-6 col-lg-2">{{ form.status }}</div>
+  <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Filter</button> <a class="btn btn-link" href="{% url 'hr_requests' %}">Clear</a></div>
+</form>
+<div class="card">{% include "partials/request_table.html" with rows=page.object_list show_employee=True %}</div>
+{% include "partials/pagination.html" with query=query %}
+{% endblock %}

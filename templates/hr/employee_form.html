@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Add employee{% else %}Edit employee{% endif %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'hr_employees' %}">Employees</a></li><li class="breadcrumb-item active" aria-current="page">{% if is_new %}New{% else %}{{ employee.full_name }}{% endif %}</li></ol></nav>
+<h1 class="page-title mb-3">{% if is_new %}Add employee{% else %}Edit {{ employee.full_name }}{% endif %}</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% if is_new %}<div class="alert alert-info small">Current-year entitlements for all enabled paid leave types are allocated automatically when the employee is created.</div>{% endif %}
+    <div class="card"><div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <div class="d-flex gap-2"><button class="btn btn-brand" type="submit">{% if is_new %}Create employee{% else %}Save changes{% endif %}</button><a class="btn btn-outline-secondary" href="{% url 'hr_employees' %}">Cancel</a></div>
+      </form>
+    </div></div>
+  </div>
+  {% if not is_new %}
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body d-flex justify-content-between align-items-center">
+      <div><div class="fw-semibold">Account status</div><div class="small text-muted">{% if employee.is_active %}Active — can sign in{% else %}Deactivated — sign-in blocked{% endif %}</div></div>
+      <form method="post" action="{% url 'hr_employee_toggle' employee.pk %}" data-confirm="{% if employee.is_active %}Deactivate this account?{% else %}Activate this account?{% endif %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'hr_employee_edit' employee.pk %}">
+        <button class="btn btn-sm {% if employee.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if employee.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+      </form>
+    </div></div>
+    <div class="card"><div class="card-header d-flex justify-content-between"><span>Balances this year</span><a class="small" href="{% url 'hr_balances' %}?employee={{ employee.pk }}">Manage</a></div>
+      <ul class="list-group list-group-flush">{% for b in balances %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ b.leave_type.name }}</span>{% if b.is_paid %}<span>{{ b.available }} / {{ b.allocated }} available</span>{% else %}<span class="text-muted small">{{ b.approved }} taken (unpaid)</span>{% endif %}</li>
+      {% endfor %}</ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

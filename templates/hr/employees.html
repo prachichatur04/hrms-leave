@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title mb-0">Employees</h1>
+  <a class="btn btn-brand" href="{% url 'hr_employee_new' %}">Add employee</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6 col-lg-4"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, email or code" aria-label="Search"></div>
+  <div class="col-sm-3 col-lg-2">
+    <select class="form-select" name="state" aria-label="Status">
+      <option value="active" {% if state == 'active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if state == 'inactive' %}selected{% endif %}>Inactive</option>
+      <option value="all" {% if state == 'all' %}selected{% endif %}>All</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover table-stack mb-0">
+  <thead><tr><th>Employee</th><th>Code</th><th>Department</th><th>Role</th><th>Reporting manager</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in page.object_list %}
+  <tr>
+    <td data-label="Employee">{{ e.full_name }}<div class="small text-muted text-break">{{ e.email }}</div></td>
+    <td data-label="Code">{{ e.employee_code }}</td>
+    <td data-label="Department">{{ e.department|default:"—" }}</td>
+    <td data-label="Role">{{ e.get_role_display }}</td>
+    <td data-label="Manager">{{ e.manager.full_name|default:"—" }}{% if e.manager and not e.manager.is_active %} <span class="badge text-bg-secondary">inactive</span>{% endif %}</td>
+    <td data-label="Status">{% if e.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+    <td data-label="" class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'hr_employee_edit' e.pk %}">Edit</a>
+      <form method="post" action="{% url 'hr_employee_toggle' e.pk %}" class="d-inline" data-confirm="{% if e.is_active %}Deactivate {{ e.full_name }}? They will no longer be able to sign in.{% else %}Activate {{ e.full_name }}?{% endif %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn-sm {% if e.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if e.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4" data-label="">No employees found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "partials/pagination.html" with query="q="|add:q|add:"&state="|add:state %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Leave Balances{% endblock %}
+{% block content %}
+<h1 class="page-title mb-3">Leave balances</h1>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <form class="row g-2" method="get">
+      <div class="col-sm-6"><select class="form-select" name="employee" aria-label="Employee"><option value="">All employees</option>
+        {% for e in employees %}<option value="{{ e.pk }}" {% if employee_id == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.full_name }}{% if not e.is_active %} (inactive){% endif %}</option>{% endfor %}</select></div>
+      <div class="col-sm-3"><input class="form-control" type="number" name="year" value="{{ year }}" min="2000" max="2100" aria-label="Year"></div>
+      <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">View</button></div>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body py-2">
+      <form class="row g-2 align-items-center" method="post" action="{% url 'hr_balance_allocate' %}" data-confirm="Create missing balances with full annual entitlement? Existing balances are not changed.">{% csrf_token %}
+        <div class="col-12 small fw-semibold">Allocate entitlements</div>
+        <div class="col-4">{{ allocate_form.year }}</div>
+        <div class="col-8">{{ allocate_form.employee }}</div>
+        <div class="col-12"><button class="btn btn-sm btn-brand" type="submit">Allocate</button> <span class="small text-muted">Creates missing balances only.</span></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover table-stack mb-0">
+  <thead><tr><th>Employee</th><th>Leave type</th><th class="text-center">Allocated</th><th class="text-center">Approved</th><th class="text-center">Pending</th><th class="text-center">Available</th><th></th></tr></thead>
+  <tbody>{% for b in page.object_list %}
+    <tr><td data-label="Employee">{{ b.user.full_name }}{% if not b.user.is_active %} <span class="badge text-bg-secondary">inactive</span>{% endif %}</td>
+      <td data-label="Leave type">{{ b.leave_type.name }}</td>
+      <td data-label="Allocated" class="text-md-center">{{ b.allocated }}</td><td data-label="Approved" class="text-md-center">{{ b.used }}</td>
+      <td data-label="Pending" class="text-md-center">{{ b.reserved }}</td><td data-label="Available" class="text-md-center fw-semibold">{{ b.available }}</td>
+      <td data-label="" class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'hr_balance_adjust' b.pk %}">Adjust</a></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4" data-label="">No balances for {{ year }}. Use “Allocate entitlements”.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "partials/pagination.html" with query=query %}
+{% endblock %}

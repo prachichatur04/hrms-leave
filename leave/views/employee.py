@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from leave import selectors, services
 from leave.calendar import today
-from leave.forms import ApplyForm, StatusFilterForm
+from leave.forms import ApplyForm
 from leave.models import LeaveRequest
 from leave.views.common import add_service_error, paginate
 
@@ -72,7 +72,6 @@ def preview(request):
 
 
 def my_requests(request):
-    filter_form = StatusFilterForm(request.GET or None)
     qs = selectors.own_requests(request.user)
     status = request.GET.get("status", "")
     if status in LeaveRequest.Status.values:
@@ -83,8 +82,8 @@ def my_requests(request):
         {
             "page": paginate(request, qs),
             "status": status,
+            "query": f"status={status}" if status else "",
             "statuses": LeaveRequest.Status.choices,
-            "filter_form": filter_form,
             "today": today(),
         },
     )
