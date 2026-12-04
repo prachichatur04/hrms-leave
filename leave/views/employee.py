@@ -16,12 +16,15 @@ from leave.views.common import add_service_error, paginate
 
 def dashboard(request):
     user = request.user
-    year = today().year
+    current = today().year
+    requested = request.GET.get("year", "")
+    year = int(requested) if requested.isdigit() and int(requested) in (current, current + 1) else current
     return render(
         request,
         "leave/dashboard.html",
         {
             "year": year,
+            "years": [current, current + 1],
             "balances": selectors.balance_summary(user, year),
             "recent": selectors.own_requests(user)[:5],
             "holidays": selectors.upcoming_holidays(),
@@ -47,7 +50,12 @@ def apply(request):
     return render(
         request,
         "leave/apply.html",
-        {"form": form, "balances": selectors.balance_summary(request.user, today().year)},
+        {
+            "form": form,
+            "year": today().year,
+            "balances": selectors.balance_summary(request.user, today().year),
+            "next_balances": selectors.balance_summary(request.user, today().year + 1),
+        },
     )
 
 

@@ -39,8 +39,8 @@
     </div></div>
   </div>
   <div class="col-lg-5">
-    <div class="card">
-      <div class="card-header">Your available balance</div>
+    <div class="card mb-3">
+      <div class="card-header">Available balance · {{ year }}</div>
       <ul class="list-group list-group-flush">
         {% for b in balances %}
         <li class="list-group-item d-flex justify-content-between">
@@ -50,6 +50,20 @@
         {% endfor %}
       </ul>
     </div>
+    {% if next_balances.0.allocated %}
+    <div class="card">
+      <div class="card-header">Available balance · {{ year|add:1 }}</div>
+      <ul class="list-group list-group-flush">
+        {% for b in next_balances %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ b.leave_type.name }}</span>
+          {% if b.is_paid %}<span><strong>{{ b.available }}</strong> <span class="text-muted small">of {{ b.allocated }} days</span></span>{% else %}<span class="text-muted small">Unpaid · no limit</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <p class="small text-muted mt-2">Requests use the balance of the leave year they fall in. A request cannot span two years.</p>
   </div>
 </div>
 {% endblock %}

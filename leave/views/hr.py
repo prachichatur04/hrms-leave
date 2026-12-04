@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.models import Department, User
@@ -119,7 +120,10 @@ def employee_toggle(request, pk):
         messages.error(request, err.message)
     else:
         messages.success(request, f"{employee.full_name} {'deactivated' if employee.is_active else 'activated'}.")
-    return redirect(request.POST.get("next") or "hr_employees")
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = "hr_employees"
+    return redirect(next_url)
 
 
 # ----------------------------------------------------------------------------- departments

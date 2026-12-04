@@ -174,3 +174,7 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {"axes": {"level": "WARNING"}},
 }
+
+# HSTS subdomain/preload flags are deliberately off: the app runs on a shared *.onrender.com
+# domain whose other subdomains we do not control.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]

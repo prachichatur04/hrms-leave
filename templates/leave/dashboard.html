@@ -40,7 +40,10 @@
   </div>
 </div>
 
-<h2 class="h5 mb-3">Leave balances · {{ year }}</h2>
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+  <h2 class="h5 mb-0">Leave balances · {{ year }}</h2>
+  <ul class="nav nav-pills nav-sm">{% for y in years %}<li class="nav-item"><a class="nav-link py-1 {% if y == year %}active{% endif %}" href="?year={{ y }}">{{ y }}</a></li>{% endfor %}</ul>
+</div>
 <div class="mb-4">{% include "partials/balance_cards.html" %}</div>
 
 <div class="card">

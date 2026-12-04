@@ -396,3 +396,30 @@ def test_seed_demo_runs_and_is_idempotent(db, monkeypatch):
     for b in LeaveBalance.objects.all():
         assert b.used + b.reserved <= b.allocated
     assert User.objects.get(email="hr@example.com").check_password("Seed-pass-123")
+
+
+class TestHardening:
+    def test_toggle_next_rejects_external_redirect(self, client, world):
+        c = login(client, world["hr"])
+        resp = c.post(reverse("hr_employee_toggle", args=[world["outsider"].pk]), {"next": "https://evil.example/"})
+        assert resp.status_code == 302 and resp.url == reverse("hr_employees")
+        resp = c.post(reverse("hr_employee_toggle", args=[world["outsider"].pk]), {"next": "/hr/employees/?state=all"})
+        assert resp.url == "/hr/employees/?state=all"
+
+    def test_dashboard_next_year_tab(self, client, world, hr):
+        services.allocate(hr, 2027, users=[world["employee"]])
+        c = login(client, world["employee"])
+        assert c.get(reverse("dashboard"), {"year": 2027}).context["year"] == 2027
+        assert c.get(reverse("dashboard"), {"year": 1999}).context["year"] == 2026
+
+    def test_csrf_enforced_on_posts(self, world):
+        from django.test import Client
+
+        c = Client(enforce_csrf_checks=True)
+        login(c, world["employee"])
+        assert c.post(reverse("withdraw", args=[world["pending"].pk])).status_code == 403
+        assert LeaveRequest.objects.get(pk=world["pending"].pk).status == S.PENDING
+
+    def test_unknown_request_404_and_friendly_page(self, client, world):
+        resp = login(client, world["employee"]).get(reverse("request_detail", args=[999999]))
+        assert resp.status_code == 404
