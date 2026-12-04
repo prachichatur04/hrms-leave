@@ -4,6 +4,9 @@ Concurrency rules (PLAN.md §5.7):
 * Every operation runs in one transaction.
 * Lock order is fixed: employee row OR request row first, the balance row LAST.
   No code waits for another lock while holding a balance lock, so lock cycles cannot form.
+* User rows are locked with FOR NO KEY UPDATE (no_key=True). A plain FOR UPDATE would conflict
+  with the FOR KEY SHARE locks Postgres takes when other transactions insert rows referencing
+  that user (e.g. LeaveAction.actor), which deadlocked in the Postgres concurrency tests.
 * State and balances are re-read after locking; nothing read before the lock is trusted.
 * DB CHECK constraints (balance_not_overdrawn, ...) are the final backstop.
 """
@@ -53,15 +56,16 @@ def can_decide(actor, request: LeaveRequest) -> bool:
 
 def _lock_request(request_id: int) -> LeaveRequest:
     try:
-        return LeaveRequest.objects.select_for_update().get(pk=request_id)
+        return LeaveRequest.objects.select_for_update(of=("self",)).order_by().get(pk=request_id)
     except LeaveRequest.DoesNotExist as exc:
         raise LeaveError("Leave request not found.") from exc
 
 
 def _lock_balance(user_id: int, leave_type_id: int, year: int) -> LeaveBalance | None:
     return (
-        LeaveBalance.objects.select_for_update()
+        LeaveBalance.objects.select_for_update(of=("self",))
         .filter(user_id=user_id, leave_type_id=leave_type_id, year=year)
+        .order_by()
         .first()
     )
 
@@ -108,7 +112,7 @@ def apply_leave(employee, leave_type_id: int, start: date, end: date, reason: st
 
     with transaction.atomic():
         # Lock 1: the employee row serializes this employee's submissions.
-        emp = User.objects.select_for_update().get(pk=employee.pk)
+        emp = User.objects.select_for_update(no_key=True).order_by().get(pk=employee.pk)
         if not emp.is_active:
             raise PermissionDenied("Account is deactivated.")
         try:
@@ -288,7 +292,7 @@ def adjust_balance(actor, balance_id: int, new_allocated: int, reason: str) -> L
     if new_allocated is None or new_allocated < 0:
         raise LeaveError("Allocation must be zero or more.", "allocated")
     with transaction.atomic():
-        balance = LeaveBalance.objects.select_for_update().get(pk=balance_id)
+        balance = LeaveBalance.objects.select_for_update(of=("self",)).order_by().get(pk=balance_id)
         floor = balance.used + balance.reserved
         if new_allocated < floor:
             raise LeaveError(
@@ -330,15 +334,23 @@ def validate_manager(user, manager) -> None:
         node = node.manager
 
 
+def _lock_active_hr() -> list[int]:
+    """Lock every active HR row in primary-key order (a consistent order prevents deadlocks)."""
+    return list(
+        User.objects.select_for_update(no_key=True)
+        .filter(is_active=True, role=User.Role.HR)
+        .order_by("pk")
+        .values_list("pk", flat=True)
+    )
+
+
 def _guard_last_hr(user, new_role: str, new_active: bool) -> None:
     """Refuse changes that would leave the organization without an active HR admin."""
     was_active_hr = user.is_active and user.role == User.Role.HR
     stays_active_hr = new_active and new_role == User.Role.HR
     if was_active_hr and not stays_active_hr:
         # Lock all active HR rows so two parallel demotions can't both pass.
-        active_hr = list(
-            User.objects.select_for_update().filter(is_active=True, role=User.Role.HR).values_list("pk", flat=True)
-        )
+        active_hr = _lock_active_hr()
         if len([pk for pk in active_hr if pk != user.pk]) == 0:
             raise LeaveError("This is the last active HR Administrator; at least one must remain.", "role")
 
@@ -357,7 +369,10 @@ def create_employee(actor, *, password: str, **fields):
 
 def update_employee(actor, user, *, password: str | None = None, **fields):
     with transaction.atomic():
-        current = User.objects.select_for_update().get(pk=user.pk)
+        # Lock order for user changes: the active-HR set (pk order) first, then the target row.
+        if User.objects.filter(pk=user.pk, role=User.Role.HR).exists():
+            _lock_active_hr()
+        current = User.objects.select_for_update(no_key=True).order_by().get(pk=user.pk)
         new_role = fields.get("role", current.role)
         new_active = fields.get("is_active", current.is_active)
         if current.pk == actor.pk and not new_active:

@@ -39,7 +39,7 @@ class LeaveBalance(models.Model):
     reserved = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["user", "year", "leave_type__name"]
+        ordering = ["year", "id"]  # no joins: keeps SELECT ... FOR UPDATE on this table only
         constraints = [
             models.UniqueConstraint(fields=["user", "leave_type", "year"], name="uniq_balance_user_type_year"),
             models.CheckConstraint(

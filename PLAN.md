@@ -389,6 +389,9 @@ All §1.2 defaults #1–#6 and #16 were approved; rate limiting was added (djang
 | Phase | Status | Evidence |
 |---|---|---|
 | Plan + corrections | ✅ 2026-12-04 | This document |
+| 0–2 Bootstrap, data model, seed | ✅ 2026-12-04 | `manage.py check` clean; migrations apply on SQLite + Postgres 16; `seed_demo` creates 12 users, every status, idempotent with `--if-empty`. Pushed to private GitHub repo `hrms-leave` |
+| 3 Leave engine | ✅ 2026-12-04 | 48 unit tests (calendar, apply, decide, withdraw, cancel, snapshot, balances, HR guard, auto-allocation, manager validation) green on SQLite **and** Postgres |
+| 3 Postgres concurrency | ✅ 2026-12-04 | `scripts/pgtest.sh -m postgres`: 7 threaded tests, green on 8 consecutive runs. **Found and fixed 3 real deadlocks**: (1) user rows now locked `FOR NO KEY UPDATE` so FK key-share locks don't conflict; (2) balance/request locks use `of=("self",)` and LeaveBalance no longer has a joined default ordering (FOR UPDATE was locking joined user/type rows); (3) HR guard locks the HR set in pk order before the target row. **Mutation check:** removing the locks makes 6/7 tests fail |
 
 ---
 
